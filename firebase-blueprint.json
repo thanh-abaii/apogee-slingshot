@@ -1,0 +1,30 @@
+{
+  "entities": {
+    "LevelScore": {
+      "title": "Level Best Score",
+      "description": "A player's highest score for one handcrafted orbital level in the 100% static Spark app (no Node.js backend). Contains strictly displayName and score with zero email addresses, UIDs in document body, or timestamps.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "Sanitized public pilot display name (immutable after create) with no email address, '@' variant, control/format/surrogate chars, or blank filler chars.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "score": {
+          "type": "integer",
+          "description": "Best score achieved for this level (1000 to 5000, matching src/game/physics.js minimum). Strictly increasing on update.",
+          "minimum": 1000,
+          "maximum": 5000
+        }
+      },
+      "required": ["displayName", "score"]
+    }
+  },
+  "firestore": {
+    "/levels/{levelId}/scores/{userId}": {
+      "schema": "LevelScore",
+      "description": "Per-level subcollection (levelId in '1'..'6', doc ID = opaque Firebase Auth UID) storing one best-score document per player per level. Publicly listable (limit 1..25, numeric offset blocked; note rules cannot inspect where/startAfter cursors and doc IDs equal Auth UIDs) for unauthenticated leaderboard viewing with zero composite indexes needed; owner-only get/create/update (Google Sign-In required, immutable displayName, strictly increasing score); delete denied. Client-submitted scores are an accepted trade-off of the backend-free Spark architecture."
+    }
+  }
+}

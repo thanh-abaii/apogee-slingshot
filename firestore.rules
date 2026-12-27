@@ -1,0 +1,91 @@
+rules_version = '2';
+
+// Assumed Data Model (100% static serverless Spark app — no Node.js backend):
+//   Collection: levels/{levelId}/scores/{userId}
+//   Path constraints:
+//     - levelId: string in ['1', '2', '3', '4', '5', '6']
+//     - userId: Firebase Auth UID (one personal-best document per player per level;
+//       Auth UIDs are opaque non-PII identifiers visible in public list document paths)
+//   Fields (strictly PII-free):
+//     - displayName: string (required, immutable after create, 1..60 chars, non-blank after trim,
+//       no '@', fullwidth/small '@', control/format/surrogate chars, or blank filler chars)
+//     - score: int (required, 1000..5000 matching physics.js minimum, strictly increasing on update)
+//
+// Access Matrix:
+//   Collection: levels/{levelId}/scores/{userId}
+//     - get: Owner only (isOwner(userId) && isValidLevelId(levelId))
+//     - list: Public (unauthenticated visitors may view leaderboard without signing in),
+//             valid levelId 1..6, bounded to limit 1..25, numeric offset blocked
+//             (note: Firestore rules cannot inspect where/startAfter cursors, and Auth UIDs
+//             appear as document IDs in list responses)
+//     - create: Authenticated Google Sign-In owner only, strict 2-field schema
+//     - update: Authenticated Google Sign-In owner only, strict 2-field schema,
+//               immutable displayName, score > resource.data.score
+//     - delete: Denied (preserves monotonic personal-best integrity)
+//   All other paths: Denied by default.
+//
+// Accepted static-app trade-off:
+//   Because this app runs directly on Firebase Hosting Spark with zero backend server,
+//   gameplay physics cannot be replayed server-side; rules enforce ownership, Google Sign-In,
+//   strict schema/types/bounds, displayName immutability, no-email hygiene, and monotonic updates.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isGoogleSignIn() {
+      return isAuthenticated()
+        && request.auth.token.get('firebase', {}).get('sign_in_provider', '') == 'google.com';
+    }
+
+    function isValidLevelId(levelId) {
+      return levelId in ['1', '2', '3', '4', '5', '6'];
+    }
+
+    function isValidScore(data) {
+      return data.keys().hasAll(['displayName', 'score'])
+        && data.keys().hasOnly(['displayName', 'score'])
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && data.displayName.trim().size() >= 1
+        && !data.displayName.matches('(?s).*[@＠﹫].*')
+        && !data.displayName.matches('(?s).*[\\p{Cc}\\p{Cf}\\p{Cs}\\x{00A0}\\x{034F}\\x{115F}\\x{1160}\\x{1680}\\x{17B4}\\x{17B5}\\x{180E}\\x{2000}-\\x{200A}\\x{2028}\\x{2029}\\x{202F}\\x{205F}\\x{2800}\\x{3000}\\x{3164}\\x{FFA0}].*')
+        && !data.displayName.matches('(^ .*|.* $|.*  .*)')
+        && data.score is int
+        && data.score >= 1000
+        && data.score <= 5000;
+    }
+
+    match /levels/{levelId}/scores/{userId} {
+      allow get: if isOwner(userId)
+        && isValidLevelId(levelId);
+
+      allow list: if isValidLevelId(levelId)
+        && request.query.limit is int
+        && request.query.limit > 0
+        && request.query.limit <= 25
+        && request.query.offset == null;
+
+      allow create: if isOwner(userId)
+        && isGoogleSignIn()
+        && isValidLevelId(levelId)
+        && isValidScore(request.resource.data);
+
+      allow update: if isOwner(userId)
+        && isGoogleSignIn()
+        && isValidLevelId(levelId)
+        && isValidScore(request.resource.data)
+        && request.resource.data.displayName == resource.data.displayName
+        && request.resource.data.score > resource.data.score;
+
+      allow delete: if false;
+    }
+  }
+}
