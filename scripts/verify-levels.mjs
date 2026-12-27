@@ -11,7 +11,7 @@ import {
 } from '../src/game/physics.js';
 
 let allOk = true;
-console.log('Verifying 6 handcrafted orbital levels...\n');
+console.log(`Verifying ${LEVELS.length} handcrafted orbital levels...\n`);
 console.log('LVL  NAME                 WINS  BEST_SCORE  STARS  BEST_SHOT');
 console.log('-------------------------------------------------------------------');
 
@@ -69,4 +69,4 @@ if (!allOk) {
   console.error('One or more levels failed playability or 3-star achievability checks.');
   process.exit(1);
 }
-console.log('All 6 levels passed playability (>= 15 winning vectors) and 3-star achievability!');
+console.log(`All ${LEVELS.length} levels passed playability (>= 15 winning vectors) and 3-star achievability!`);

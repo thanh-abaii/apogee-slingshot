@@ -24,7 +24,7 @@
   "firestore": {
     "/levels/{levelId}/scores/{userId}": {
       "schema": "LevelScore",
-      "description": "Per-level subcollection (levelId in '1'..'6', doc ID = opaque Firebase Auth UID) storing one best-score document per player per level. Publicly listable (limit 1..25; note rules cannot inspect where/startAfter cursors and doc IDs equal Auth UIDs) for unauthenticated leaderboard viewing with zero composite indexes needed; owner-only get/create/update (Google Sign-In required, immutable displayName, strictly increasing score); delete denied. Client-submitted scores are an accepted trade-off of the backend-free Spark architecture."
+      "description": "Per-level subcollection (levelId in '1'..'10', doc ID = opaque Firebase Auth UID) storing one best-score document per player per level. Publicly listable (limit 1..25; note rules cannot inspect where/startAfter cursors and doc IDs equal Auth UIDs) for unauthenticated leaderboard viewing with zero composite indexes needed; owner-only get/create/update (Google Sign-In required, immutable displayName, strictly increasing score); delete denied. Client-submitted scores are an accepted trade-off of the backend-free Spark architecture."
     }
   }
 }

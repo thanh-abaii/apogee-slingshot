@@ -1,4 +1,5 @@
 import {
+  LEVELS,
   getLevelById,
   MAX_DRAG_DIST,
   MIN_DRAG_DIST,
@@ -140,8 +141,11 @@ export class OrbitalGameEngine {
       this.callbacks.onRequestNextLevel?.();
       return;
     }
-    if (e.key >= '1' && e.key <= '6') {
-      this.callbacks.onRequestLevel?.(Number(e.key));
+    if (e.key >= '1' && e.key <= '9') {
+      const lvlId = Number(e.key);
+      if (lvlId <= LEVELS.length) this.callbacks.onRequestLevel?.(lvlId);
+    } else if (e.key === '0' && LEVELS.length >= 10) {
+      this.callbacks.onRequestLevel?.(10);
     }
   }
 
@@ -238,7 +242,7 @@ export class OrbitalGameEngine {
       sound.playAimTick(powerRatio);
     }
 
-    this.preview = simulateTrajectory(this.level, this.aim.vx, this.aim.vy, this.simTime, 285);
+    this.preview = simulateTrajectory(this.level, this.aim.vx, this.aim.vy, this.simTime, this.level.previewSteps || 285);
     this.emitHud();
   }
 
@@ -382,7 +386,7 @@ export class OrbitalGameEngine {
 
     // Keep trajectory preview synchronized with moving asteroids while aiming
     if (this.phase === 'idle' && this.aim.active && this.aim.powerRatio > 0 && this.level.asteroids.length > 0) {
-      this.preview = simulateTrajectory(this.level, this.aim.vx, this.aim.vy, this.simTime, 285);
+      this.preview = simulateTrajectory(this.level, this.aim.vx, this.aim.vy, this.simTime, this.level.previewSteps || 285);
     }
   }
 

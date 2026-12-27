@@ -40,6 +40,7 @@ const WELL_PALETTES = {
   amber: { ring: '#F59E0B', glow: 'rgba(245, 158, 11, 0.28)', soft: 'rgba(245, 158, 11, 0.08)' },
   cyan: { ring: '#38BDF8', glow: 'rgba(56, 189, 248, 0.28)', soft: 'rgba(56, 189, 248, 0.08)' },
   teal: { ring: '#2DD4BF', glow: 'rgba(45, 212, 191, 0.28)', soft: 'rgba(45, 212, 191, 0.08)' },
+  coral: { ring: '#FB7185', glow: 'rgba(251, 113, 133, 0.30)', soft: 'rgba(251, 113, 133, 0.09)' },
 };
 
 function seededRandom(seed) {
@@ -121,7 +122,7 @@ export class OrbitalRenderer {
 
     // Fit logical 1200x720 world with comfortable HUD breathing room
     const padX = Math.max(16, w * 0.02);
-    const padTop = w < 720 ? 64 : 74;
+    const padTop = w <= 720 ? 108 : 74;
     const padBottom = w < 720 ? 78 : 70;
     const availW = Math.max(200, w - padX * 2);
     const availH = Math.max(160, h - padTop - padBottom);
@@ -367,9 +368,10 @@ export class OrbitalRenderer {
 
   drawGravityWell(ctx, w, time) {
     const pal = WELL_PALETTES[w.theme] || WELL_PALETTES.amber;
+    const isRepel = Boolean(w.repel);
     ctx.save();
 
-    // Outer swirling pull basin
+    // Outer swirling pull/push basin
     const basin = ctx.createRadialGradient(w.x, w.y, w.coreRadius, w.x, w.y, w.pullRadius);
     basin.addColorStop(0, pal.glow);
     basin.addColorStop(0.38, pal.soft);
@@ -379,11 +381,13 @@ export class OrbitalRenderer {
     ctx.arc(w.x, w.y, w.pullRadius, 0, Math.PI * 2);
     ctx.fill();
 
-    // Inward pulsing concentric ripples
+    // Pulsing concentric ripples (outward for repulsors, inward for attractors)
     for (let i = 0; i < 3; i++) {
-      const cycle = 1 - ((time * 0.45 + i / 3) % 1);
+      const cycle = isRepel
+        ? (time * 0.52 + i / 3) % 1
+        : 1 - ((time * 0.45 + i / 3) % 1);
       const rr = w.coreRadius + 10 + cycle * (w.pullRadius * 0.72);
-      ctx.globalAlpha = (1 - cycle) * 0.28;
+      ctx.globalAlpha = (1 - cycle) * (isRepel ? 0.34 : 0.28);
       ctx.strokeStyle = pal.ring;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -392,9 +396,9 @@ export class OrbitalRenderer {
     }
     ctx.globalAlpha = 1;
 
-    // Rotating gravitational lensing arcs
+    // Rotating gravitational lensing arcs (reversed for repulsors)
     ctx.translate(w.x, w.y);
-    ctx.rotate(time * 0.95);
+    ctx.rotate(isRepel ? -time * 1.1 : time * 0.95);
     for (let i = 0; i < 3; i++) {
       const a0 = (i * Math.PI * 2) / 3;
       ctx.strokeStyle = pal.ring;
@@ -404,7 +408,7 @@ export class OrbitalRenderer {
       ctx.arc(0, 0, w.coreRadius + 11, a0, a0 + 1.18);
       ctx.stroke();
     }
-    ctx.rotate(-time * 1.55);
+    ctx.rotate(isRepel ? time * 1.65 : -time * 1.55);
     for (let i = 0; i < 2; i++) {
       const a0 = i * Math.PI;
       ctx.strokeStyle = '#F8FAFC';
@@ -416,14 +420,31 @@ export class OrbitalRenderer {
     }
     ctx.globalAlpha = 1;
 
-    // Dark event horizon core
-    ctx.fillStyle = '#03060C';
+    // Core (crimson-tinted with bright flare for repulsors, dark event horizon for attractors)
+    ctx.fillStyle = isRepel ? '#220810' : '#03060C';
     ctx.beginPath();
     ctx.arc(0, 0, w.coreRadius, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = pal.ring;
     ctx.lineWidth = 2.4;
     ctx.stroke();
+
+    if (isRepel) {
+      const rOuter = w.coreRadius * 0.52;
+      const rInner = w.coreRadius * 0.18;
+      ctx.fillStyle = '#FFE4E6';
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4;
+        const rr = i % 2 === 0 ? rOuter : rInner;
+        const px = Math.cos(ang) * rr;
+        const py = Math.sin(ang) * rr;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
 
     ctx.restore();
   }

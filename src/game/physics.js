@@ -54,7 +54,8 @@ export function computeGravity(x, y, level) {
     const distSq = dx * dx + dy * dy;
     const soft = 26;
     const denom = Math.pow(distSq + soft * soft, 1.5);
-    const accel = w.mass / denom;
+    const sign = w.repel ? -1 : 1;
+    const accel = (sign * w.mass) / denom;
     ax += dx * accel;
     ay += dy * accel;
     const dist = Math.sqrt(distSq);

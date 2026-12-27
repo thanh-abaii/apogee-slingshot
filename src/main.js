@@ -89,7 +89,7 @@ function renderLevelSelector() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = `level-btn-${lvl.id}`;
-    btn.className = `level-pill${lvl.id === currentLevelId ? ' active' : ''}`;
+    btn.className = `level-pill${lvl.id >= 7 ? ' expert' : ''}${lvl.id === currentLevelId ? ' active' : ''}`;
     btn.setAttribute('aria-label', `Level ${lvl.id}: ${lvl.name}`);
 
     const code = document.createElement('span');
@@ -111,6 +111,9 @@ function renderLevelSelector() {
 
     btn.addEventListener('click', () => selectLevel(lvl.id));
     el.levelSelector.appendChild(btn);
+    if (lvl.id === currentLevelId) {
+      requestAnimationFrame(() => btn.scrollIntoView({ inline: 'nearest', block: 'nearest' }));
+    }
   }
 }
 

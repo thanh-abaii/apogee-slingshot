@@ -3,7 +3,7 @@ rules_version = '2';
 // Assumed Data Model (100% static serverless Spark app — no Node.js backend):
 //   Collection: levels/{levelId}/scores/{userId}
 //   Path constraints:
-//     - levelId: string in ['1', '2', '3', '4', '5', '6']
+//     - levelId: string in ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
 //     - userId: Firebase Auth UID (one personal-best document per player per level;
 //       Auth UIDs are opaque non-PII identifiers visible in public list document paths)
 //   Fields (strictly PII-free):
@@ -15,7 +15,7 @@ rules_version = '2';
 //   Collection: levels/{levelId}/scores/{userId}
 //     - get: Owner only (isOwner(userId) && isValidLevelId(levelId))
 //     - list: Public (unauthenticated visitors may view leaderboard without signing in),
-//             valid levelId 1..6, bounded to limit 1..25
+//             valid levelId 1..10, bounded to limit 1..25
 //             (note: Firestore rules cannot inspect where/startAfter cursors, and Auth UIDs
 //             appear as document IDs in list responses)
 //     - create: Authenticated Google Sign-In owner only, strict 2-field schema
@@ -45,7 +45,7 @@ service cloud.firestore {
     }
 
     function isValidLevelId(levelId) {
-      return levelId in ['1', '2', '3', '4', '5', '6'];
+      return levelId in ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
     }
 
     function isValidScore(data) {

@@ -108,12 +108,19 @@ body {
 .level-strip {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px;
+  gap: 4px;
+  padding: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   border-radius: 999px;
   background: var(--surface-glass);
   backdrop-filter: blur(14px);
   border: 1px solid var(--border-subtle);
+}
+
+.level-strip::-webkit-scrollbar {
+  display: none;
 }
 
 .level-pill {
@@ -122,9 +129,10 @@ body {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 44px;
+  min-width: 38px;
   height: 36px;
-  padding: 0 9px;
+  padding: 0 7px;
+  flex-shrink: 0;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
@@ -145,6 +153,15 @@ body {
   color: var(--text-primary);
   background: var(--accent-cyan-soft);
   border-color: rgba(56, 189, 248, 0.4);
+}
+
+.level-pill.expert {
+  border-color: rgba(251, 113, 133, 0.14);
+}
+
+.level-pill.expert.active {
+  background: rgba(251, 113, 133, 0.16);
+  border-color: rgba(251, 113, 133, 0.48);
 }
 
 .level-stars-row {
@@ -505,7 +522,7 @@ body {
 
 .lb-tabs {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 6px;
   margin-bottom: 12px;
 }
@@ -791,15 +808,27 @@ body {
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 1080px) {
+  .level-pill {
+    min-width: 34px;
+    padding: 0 6px;
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 720px) {
   .hud-top {
     top: 8px;
     left: 10px;
     right: 10px;
     gap: 6px;
+    flex-wrap: wrap;
   }
   .level-strip {
-    gap: 2px;
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: flex-start;
+    gap: 3px;
     padding: 4px;
   }
   .level-pill {

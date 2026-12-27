@@ -1,6 +1,6 @@
 # Apogee — Orbital Slingshot
 
-An animated HTML5 Canvas orbital slingshot puzzle game across six handcrafted levels. Drag back to aim and launch your probe around glowing planets, gravity wells, and drifting asteroids into the target beacon — complete with curved trajectory preview, ribbon and spark particle trails, Web Audio SFX, and 1–3 star ratings.
+An animated HTML5 Canvas orbital slingshot puzzle game across ten handcrafted levels. Drag back to aim and launch your probe around glowing planets, gravity wells, and drifting asteroids into the target beacon — complete with curved trajectory preview, ribbon and spark particle trails, Web Audio SFX, and 1–3 star ratings.
 
 Visitors can play immediately and view the public top-25 leaderboard per level without signing in. Sign in with Google to save your own best score per level (display name and score only — zero email addresses stored).
 
@@ -31,7 +31,7 @@ npm install
 npm run dev
 ```
 
-Verify all six handcrafted levels with the shared orbital physics engine:
+Verify all ten handcrafted levels with the shared orbital physics engine:
 
 ```bash
 npm run verify:levels

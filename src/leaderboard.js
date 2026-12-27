@@ -96,7 +96,7 @@ export function fetchLevelLeaderboard(levelId, onData, onError) {
 }
 
 /**
- * Loads the signed-in user's own personal bests across levels 1..6 via direct owner-only doc reads.
+ * Loads the signed-in user's own personal bests across levels 1..10 via direct owner-only doc reads.
  * Must only be invoked inside onAuthStateChanged when user is non-null.
  */
 export async function loadUserPersonalBests(uid) {
@@ -134,7 +134,7 @@ export async function loadUserPersonalBests(uid) {
 export async function saveBestScore(levelId, score) {
   const numericLevel = Math.round(Number(levelId));
   const numericScore = Math.max(1000, Math.min(5000, Math.round(Number(score))));
-  if (numericLevel < 1 || numericLevel > 6 || !Number.isInteger(numericScore)) {
+  if (numericLevel < 1 || numericLevel > LEVELS.length || !Number.isInteger(numericScore)) {
     throw new Error('Invalid level or score value.');
   }
 
